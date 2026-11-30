@@ -6,10 +6,14 @@
 <title>NU Rec Tennis Prototype B</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
-/* Version B: everything on one scrolling page. Same colors, type and content as version A (tabs); only the structure differs. */
+/* Version B v2: one scrolling page, made easy to scan.
+   At-a-glance answers on top, a sticky "Jump to" bar, two labeled zones,
+   and every section a labeled card with an icon and the question it answers.
+   Same colors, content and example data as version A (tabs). */
 :root {
   --purple: #4e2a84;
   --purple-soft: #f3effa;
+  --soft: #f7f6f9;
   --bg: #ffffff;
   --fg: #1d1928;
   --muted: #5d5868;
@@ -22,45 +26,79 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 1.0625rem; line-height: 1.5; }
-h1, h2 { margin: 0; line-height: 1.2; text-wrap: balance; }
+h1, h2, h3 { margin: 0; line-height: 1.2; text-wrap: balance; }
 h1 { font-size: 1.9rem; }
-h2 { font-size: 1.3rem; }
+h2 { font-size: 1.25rem; }
 p { margin: 0; }
+a { color: var(--purple); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 800px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-header { border-bottom: 1px solid var(--line); }
+/* Header */
 header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 16px; }
 header b { color: var(--purple); font-size: 1.15rem; }
 header span { font-size: .85rem; color: var(--muted); }
 
-main { padding-block: 28px 48px; display: flex; flex-direction: column; gap: 28px; }
-.sub { color: var(--muted); margin-top: 4px; }
-section { display: flex; flex-direction: column; gap: 14px; padding-top: 24px; border-top: 1px solid var(--line); }
-.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
-.two section { border-top: 0; padding-top: 0; }
-@media (max-width: 620px) { .two { grid-template-columns: minmax(0, 1fr); } }
+/* Sticky jump bar */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 10; }
+.jump { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-block: 1px solid var(--line); }
+.jump .wrap { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-block: 10px; }
+.jump .wrap::-webkit-scrollbar { display: none; }
+.jump .lbl { font-size: .85rem; font-weight: 700; color: var(--muted); white-space: nowrap; margin-right: 4px; }
+.jump a { white-space: nowrap; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--fg); font-size: .95rem; }
+.jump a:hover { border-color: var(--purple); }
+.jump a.on { background: var(--purple); border-color: var(--purple); color: #ffffff; font-weight: 700; }
 
+main { padding-block: 28px 48px; display: flex; flex-direction: column; gap: 20px; }
+.intro .sub { color: var(--muted); margin-top: 4px; }
+
+/* At a glance */
+.glance { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 680px) { .glance { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.glance a { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 12px; background: var(--soft); text-decoration: none; color: var(--fg); border: 1px solid transparent; }
+.glance a:hover { border-color: var(--purple); }
+.glance small { color: var(--muted); font-size: .88rem; }
+.glance b { font-size: 1.45rem; color: var(--purple); line-height: 1.2; }
+.glance span { font-size: .85rem; color: var(--muted); }
+
+/* Zone labels */
+.zone { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: .85rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.zone::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* Section cards */
+.sec { border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 72px; min-width: 0; }
+.sec-head { display: flex; gap: 14px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.sec-head .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--purple-soft); color: var(--purple); display: grid; place-items: center; flex: none; }
+.sec-head p { color: var(--muted); font-size: .95rem; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 640px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+
+/* Booking */
 .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 560px) { .fields { grid-template-columns: minmax(0, 1fr); } }
 .fields label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: .95rem; }
 select { width: 100%; font: inherit; min-height: 46px; padding: 8px 12px; border: 1px solid #bdb6c8; border-radius: 10px; background: var(--bg); color: var(--fg); }
-.btn { font: inherit; font-weight: 700; min-height: 44px; padding: 8px 18px; border-radius: 10px; border: 2px solid var(--purple); background: var(--purple); color: #ffffff; cursor: pointer; }
-.btn.ghost { background: var(--bg); color: var(--purple); }
-
-.result { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.result b { font-size: 1.2rem; }
-.result span { color: var(--muted); }
+.res-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; }
+.res-head b { font-size: 1.15rem; }
+.res-head span { color: var(--muted); }
+.glabel { font-size: .85rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 560px) { .list { grid-template-columns: minmax(0, 1fr); } }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border: 1px solid var(--line); border-radius: 10px; }
 .row small { display: block; color: var(--muted); font-size: .9rem; }
 .ok { color: var(--open); font-weight: 700; }
 .no { color: var(--taken); font-weight: 700; }
+.empty { color: var(--muted); font-size: .95rem; }
+.btn { font: inherit; font-weight: 700; min-height: 44px; padding: 8px 18px; border-radius: 10px; border: 2px solid var(--purple); background: var(--purple); color: #ffffff; cursor: pointer; white-space: nowrap; }
+.btn.ghost { background: var(--bg); color: var(--purple); }
 .confirm { border: 2px solid var(--purple); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
 
+/* Busy chart */
 .chart { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 5px; align-items: end; height: 90px; border-bottom: 1px solid var(--line); }
 .chart i { display: block; background: #d9cdee; border-radius: 5px 5px 0 0; }
 .chart i.peak { background: var(--purple); }
@@ -68,19 +106,20 @@ select { width: 100%; font: inherit; min-height: 46px; padding: 8px 12px; border
 .axis span:nth-child(even) { visibility: hidden; }
 .note { color: var(--muted); font-size: .92rem; }
 
+/* Small info sections */
 .stat strong { font-size: 2.2rem; color: var(--purple); line-height: 1; }
 .kv { margin: 0; display: flex; flex-direction: column; }
 .kv div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.kv div:last-child { border-bottom: 0; }
 .kv dt { font-weight: 700; }
-.kv dd { margin: 0; }
+.kv dd { margin: 0; text-align: right; }
 .ph { font-style: italic; color: var(--muted); }
-
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; width: fit-content; }
 .seg button { font: inherit; font-size: .95rem; border: 0; background: none; padding: 6px 14px; border-radius: 8px; color: var(--muted); cursor: pointer; min-height: 36px; }
 .seg button[aria-pressed="true"] { background: var(--purple); color: #ffffff; font-weight: 700; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
-thead th { color: var(--muted); font-weight: 400; font-size: .9rem; }
+thead th { color: var(--muted); font-weight: 400; font-size: .88rem; }
 td { font-weight: 700; }
 ul.rules { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 
@@ -89,32 +128,74 @@ footer .wrap { padding-block: 16px 28px; }
 </style>
 </head>
 <body>
-<header><div class="wrap"><b>NU Recreation · Tennis</b><span>Prototype B · One page</span></div></header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-busy" viewBox="0 0 24 24"><path d="M5 20V12M10 20V7M15 20v-5M20 20V4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-racket" viewBox="0 0 24 24"><ellipse cx="14" cy="9" rx="6" ry="6.5" transform="rotate(35 14 9)"/><path d="M10 13.5L4 20M17.5 17.5a1.8 1.8 0 1 0 0 .01"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5z"/><circle cx="8" cy="8.5" r="1.3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></symbol>
+</svg>
+
+<header><div class="wrap"><b>NU Recreation · Tennis</b><span>Prototype B · One page (v2)</span></div></header>
+
+<nav class="jump" aria-label="Jump to a section">
+  <div class="wrap" id="jump">
+    <span class="lbl">Jump to</span>
+    <a href="#book">Book a court</a>
+    <a href="#busy">Busy times</a>
+    <a href="#outdoor">Outdoor</a>
+    <a href="#rentals">Rentals</a>
+    <a href="#prices">Prices</a>
+    <a href="#rules">Rules</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
 
 <main class="wrap">
-  <div>
+  <div class="intro">
     <h1>Tennis Courts</h1>
-    <p class="sub">Everything about tennis at Northwestern on one page.</p>
+    <p class="sub">Everything on one page. Start with the quick answers, or jump to a section.</p>
   </div>
 
-  <!-- Book -->
-  <section aria-labelledby="h-book">
-    <h2 id="h-book">Book an indoor court <span class="note">· Combe Tennis Center, 6 courts</span></h2>
+  <!-- At a glance -->
+  <div class="glance" aria-label="At a glance">
+    <a href="#book"><small>Indoor courts free now</small><b id="g-indoor">–</b><span>Book a court ↓</span></a>
+    <a href="#outdoor"><small>Outdoor courts free now</small><b id="g-outdoor">–</b><span>Outdoor ↓</span></a>
+    <a href="#busy"><small>How busy right now</small><b id="g-busy">–</b><span>Busy times ↓</span></a>
+    <a href="#prices"><small>Student court price</small><b>from $7</b><span>Prices ↓</span></a>
+  </div>
+
+  <!-- Zone 1: the main task -->
+  <p class="zone">Book a court</p>
+
+  <section class="sec" id="book" aria-labelledby="h-book">
+    <div class="sec-head">
+      <span class="ic"><svg class="i"><use href="#i-cal"/></svg></span>
+      <div><h2 id="h-book">Book an indoor court</h2><p>Which courts are open at my time? · Combe Tennis Center, 6 courts</p></div>
+    </div>
     <div class="fields">
       <label for="day">Day<select id="day"><option value="0">Today</option><option value="1">Tomorrow</option></select></label>
       <label for="start">Start time<select id="start"></select></label>
       <label for="dur">Length<select id="dur"><option value="1">30 min</option><option value="2" selected>1 hour</option><option value="3">1.5 hours</option></select></label>
     </div>
-    <div aria-live="polite" style="display:flex;flex-direction:column;gap:10px">
-      <p class="result"><b id="r-count"></b><span id="r-busy"></span></p>
-      <ul class="list" id="r-list" aria-label="Courts at this time"></ul>
+    <div aria-live="polite" style="display:flex;flex-direction:column;gap:12px">
+      <p class="res-head"><b id="r-count"></b><span id="r-busy"></span></p>
+      <p class="glabel" id="l-open">Open</p>
+      <ul class="list" id="r-open" aria-labelledby="l-open"></ul>
+      <p class="glabel" id="l-taken">Taken at this time</p>
+      <ul class="list" id="r-taken" aria-labelledby="l-taken"></ul>
     </div>
     <div class="confirm" id="confirm" role="status" hidden></div>
   </section>
 
-  <!-- Busy times -->
-  <section aria-labelledby="h-busy">
-    <h2 id="h-busy">Busy times · <span id="busy-day">Today</span></h2>
+  <section class="sec" id="busy" aria-labelledby="h-busy">
+    <div class="sec-head">
+      <span class="ic"><svg class="i"><use href="#i-busy"/></svg></span>
+      <div><h2 id="h-busy">Busy times · <span id="busy-day">Today</span></h2><p>When is it quiet? Indoor courts in use by hour</p></div>
+    </div>
     <div>
       <div class="chart" id="chart" role="img" aria-describedby="chart-desc"></div>
       <div class="axis" id="axis" aria-hidden="true"></div>
@@ -123,16 +204,25 @@ footer .wrap { padding-block: 16px 28px; }
     <p id="busy-tip"></p>
   </section>
 
-  <!-- Outdoor + rentals -->
-  <div class="two">
-    <section aria-labelledby="h-out">
-      <h2 id="h-out">Outdoor courts</h2>
+  <!-- Zone 2: quick facts -->
+  <p class="zone">Good to know</p>
+
+  <div class="pair">
+    <section class="sec" id="outdoor" aria-labelledby="h-out">
+      <div class="sec-head">
+        <span class="ic"><svg class="i"><use href="#i-sun"/></svg></span>
+        <div><h2 id="h-out">Outdoor courts</h2><p>Are outdoor courts free?</p></div>
+      </div>
       <p class="stat"><strong id="out-count"></strong> free right now</p>
-      <p>Vandy Christie Tennis Center, 15 courts. No booking needed: first come, first served.</p>
+      <p>Vandy Christie Tennis Center, 15 courts. No booking: first come, first served.</p>
       <p class="ph">Placeholder: weather or season closures</p>
     </section>
-    <section aria-labelledby="h-rent">
-      <h2 id="h-rent">Rentals</h2>
+
+    <section class="sec" id="rentals" aria-labelledby="h-rent">
+      <div class="sec-head">
+        <span class="ic"><svg class="i"><use href="#i-racket"/></svg></span>
+        <div><h2 id="h-rent">Rentals</h2><p>Can I rent a racket or balls?</p></div>
+      </div>
       <dl class="kv">
         <div><dt>Racket</dt><dd class="ph">Placeholder: price</dd></div>
         <div><dt>Tennis balls</dt><dd class="ph">Placeholder: price</dd></div>
@@ -141,10 +231,12 @@ footer .wrap { padding-block: 16px 28px; }
     </section>
   </div>
 
-  <!-- Prices + rules -->
-  <div class="two">
-    <section aria-labelledby="h-price">
-      <h2 id="h-price">Prices <span class="note">· indoor courts</span></h2>
+  <div class="pair">
+    <section class="sec" id="prices" aria-labelledby="h-price">
+      <div class="sec-head">
+        <span class="ic"><svg class="i"><use href="#i-tag"/></svg></span>
+        <div><h2 id="h-price">Prices</h2><p>How much does an indoor court cost?</p></div>
+      </div>
       <div class="seg" role="group" aria-label="Who is playing">
         <button type="button" data-who="student" aria-pressed="true">Student</button>
         <button type="button" data-who="member" aria-pressed="false">Member</button>
@@ -154,9 +246,14 @@ footer .wrap { padding-block: 16px 28px; }
         <thead><tr><th scope="col">Length</th><th scope="col">Weekdays before 4 p.m.</th><th scope="col">Evenings &amp; weekends</th></tr></thead>
         <tbody id="price-body"></tbody>
       </table>
+      <p class="note">Outdoor courts are free.</p>
     </section>
-    <section aria-labelledby="h-rules">
-      <h2 id="h-rules">Rules</h2>
+
+    <section class="sec" id="rules" aria-labelledby="h-rules">
+      <div class="sec-head">
+        <span class="ic"><svg class="i"><use href="#i-list"/></svg></span>
+        <div><h2 id="h-rules">Rules</h2><p>What should I know before I book?</p></div>
+      </div>
       <ul class="rules">
         <li><b>Book 1 day ahead</b>, not earlier.</li>
         <li><b>Up to 1.5 hours a day</b> on indoor courts.</li>
@@ -166,10 +263,15 @@ footer .wrap { padding-block: 16px 28px; }
     </section>
   </div>
 
-  <!-- Contact -->
-  <section aria-labelledby="h-contact">
-    <h2 id="h-contact">Contact</h2>
-    <p>Court reservations: <b>847-491-4312</b> · Weekly court time: <b>tennis@northwestern.edu</b></p>
+  <section class="sec" id="contact" aria-labelledby="h-contact">
+    <div class="sec-head">
+      <span class="ic"><svg class="i"><use href="#i-phone"/></svg></span>
+      <div><h2 id="h-contact">Contact</h2><p>Who do I ask?</p></div>
+    </div>
+    <dl class="kv">
+      <div><dt>Court reservations</dt><dd><b>847-491-4312</b></dd></div>
+      <div><dt>Weekly court time</dt><dd><b>tennis@northwestern.edu</b></dd></div>
+    </dl>
   </section>
 </main>
 
@@ -209,6 +311,7 @@ footer .wrap { padding-block: 16px 28px; }
   function nextFree(row, s, len) { for (var k = s + 1; k + len <= SLOTS; k++) if (free(row, k, len)) return k; return -1; }
   function inUseAt(d, s) { var g = schedule(d), n = 0; for (var c = 0; c < COURTS; c++) if (g[c][s]) n++; return n; }
   function level(n) { return n <= 2 ? "Not busy" : n <= 4 ? "A little busy" : "Very busy"; }
+  function nowSlot() { var n = new Date(); return Math.min(SLOTS - 1, Math.max(0, Math.floor((n.getHours() * 60 + n.getMinutes() - OPEN) / 30))); }
 
   var st = { day: 0, start: 22, len: 2, who: "student" };
   function cost() { return PRICE.student[prime(st.day, st.start) ? "prime" : "non"][st.len]; }
@@ -222,22 +325,27 @@ footer .wrap { padding-block: 16px 28px; }
   }
 
   function renderBook() {
-    var g = schedule(st.day), html = "", nOpen = 0;
+    var g = schedule(st.day), openHtml = "", takenHtml = "", nOpen = 0, nTaken = 0;
     for (var c = 0; c < COURTS; c++) {
       if (free(g[c], st.start, st.len)) {
         nOpen++;
-        html += '<li class="row"><div><b>Court ' + (c + 1) + '</b><small><span class="ok">Open</span> · $' + cost() + "</small></div>" +
+        openHtml += '<li class="row"><div><b>Court ' + (c + 1) + '</b><small><span class="ok">Open</span> · $' + cost() + " for students</small></div>" +
           '<button class="btn" type="button" data-court="' + c + '">Book<span class="sr-only"> court ' + (c + 1) + "</span></button></li>";
       } else {
+        nTaken++;
         var n = nextFree(g[c], st.start, st.len);
-        html += '<li class="row"><div><b>Court ' + (c + 1) + '</b><small><span class="no">Taken</span> · ' + (n >= 0 ? "free at " + time(n) : "no openings left") + "</small></div>" +
+        takenHtml += '<li class="row"><div><b>Court ' + (c + 1) + '</b><small><span class="no">Taken</span> · ' + (n >= 0 ? "free at " + time(n) : "no openings left") + "</small></div>" +
           (n >= 0 ? '<button class="btn ghost" type="button" data-jump="' + n + '">Use ' + time(n) + "</button>" : "") + "</li>";
       }
     }
     var used = inUseAt(st.day, st.start);
     $("r-count").textContent = nOpen + " of 6 courts open · " + dayName(st.day) + ", " + time(st.start) + ", " + LEN[st.len];
-    $("r-busy").textContent = level(used) + " (" + used + " of 6 in use)";
-    $("r-list").innerHTML = html;
+    $("r-busy").textContent = level(used) + " at this time";
+    $("l-open").textContent = "Open (" + nOpen + ")";
+    $("l-taken").textContent = "Taken at this time (" + nTaken + ")";
+    $("r-open").innerHTML = openHtml || '<li class="empty">No open courts at this time. Try a time from the taken courts below.</li>';
+    $("r-taken").innerHTML = takenHtml;
+    $("l-taken").hidden = $("r-taken").hidden = nTaken === 0;
   }
 
   function renderBusy() {
@@ -253,7 +361,7 @@ footer .wrap { padding-block: 16px 28px; }
     $("chart").innerHTML = bars; $("axis").innerHTML = axis;
     $("chart-desc").textContent = "Indoor courts in use by hour, example data. " + desc.join("; ") + ".";
     $("busy-day").textContent = dayName(st.day);
-    $("busy-tip").innerHTML = "Quietest: <b>" + time(best.s) + "</b> · Busiest: <b>" + time(worst.s) + "</b> <span class=\"note\">(example data)</span>";
+    $("busy-tip").innerHTML = "Quietest: <b>" + time(best.s) + "</b> · Busiest: <b>" + time(worst.s) + '</b> <span class="note">(example data)</span>';
   }
 
   function renderPrices() {
@@ -263,18 +371,30 @@ footer .wrap { padding-block: 16px 28px; }
     $("price-cap").textContent = "Indoor court prices for " + (st.who === "student" ? "students" : "members");
   }
 
+  function renderGlance() {
+    var used = inUseAt(0, nowSlot());
+    $("g-indoor").textContent = (COURTS - used) + " of 6";
+    $("g-busy").textContent = level(used);
+    var r = rng(new Date().getDate() * 97 + new Date().getHours()), open = 0;
+    for (var i = 0; i < 15; i++) if (r() > 0.55) open++;
+    $("g-outdoor").textContent = open + " of 15";
+    $("out-count").textContent = open + " of 15";
+  }
+
   function update() { $("confirm").hidden = true; renderBook(); renderBusy(); }
   $("day").addEventListener("change", function () { st.day = +this.value; update(); });
   $("start").addEventListener("change", function () { st.start = +this.value; update(); });
   $("dur").addEventListener("change", function () { st.len = +this.value; fillStart(); update(); });
 
-  $("r-list").addEventListener("click", function (e) {
+  $("book").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.jump) { st.start = +b.dataset.jump; $("start").value = String(st.start); update(); return; }
+    if (b.dataset.jump) { st.start = +b.dataset.jump; $("start").value = String(st.start); update(); $("r-count").scrollIntoView({ block: "nearest" }); return; }
+    if (b.dataset.court === undefined) return;
     var c = +b.dataset.court;
     $("confirm").hidden = false;
     $("confirm").innerHTML = "<p><b>Court " + (c + 1) + " · " + dayName(st.day) + ", " + time(st.start) + "–" + time(st.start + st.len) + " · $" + cost() + " (student)</b></p>" +
       '<p class="note">Prototype only. No real booking was made.</p>';
+    $("confirm").scrollIntoView({ block: "nearest" });
   });
 
   document.querySelectorAll("[data-who]").forEach(function (b) {
@@ -285,13 +405,25 @@ footer .wrap { padding-block: 16px 28px; }
     });
   });
 
-  (function () {
-    var r = rng(new Date().getDate() * 97 + new Date().getHours()), open = 0;
-    for (var i = 0; i < 15; i++) if (r() > 0.55) open++;
-    $("out-count").textContent = open + " of 15";
-  })();
+  // Highlight the section you are reading in the "Jump to" bar.
+  var links = Array.prototype.slice.call(document.querySelectorAll(".jump a"));
+  var bar = $("jump");
+  function mark(id) {
+    links.forEach(function (a) {
+      var on = a.getAttribute("href") === "#" + id;
+      a.classList.toggle("on", on);
+      if (on) { a.setAttribute("aria-current", "location"); if (bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: a.offsetLeft - 16, behavior: "smooth" }); }
+      else a.removeAttribute("aria-current");
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) mark(en.target.id); });
+    }, { rootMargin: "-90px 0px -60% 0px" });
+    links.forEach(function (a) { var s = document.querySelector(a.getAttribute("href")); if (s) io.observe(s); });
+  }
 
-  fillStart(); renderPrices(); update();
+  fillStart(); renderPrices(); renderGlance(); update();
 })();
 </script>
 </body>
